@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# PyInstaller (o executável final vai em AV04/dist/)
+build/
+*.spec
+
+# Banco gerado em runtime
+*.db
