@@ -69,9 +69,11 @@ CertificadoDAO = _classes.CertificadoDAO
 ErroValidacao = _classes.ErroValidacao
 ErroPersistencia = _classes.ErroPersistencia
 
-DB_PADRAO = str(PASTA / "schulz_calibracao.db")
+# Banco e certificados ficam ao lado do .exe (PASTA_DADOS); o DDL vem
+# empacotado junto ao código (PASTA). Ver definição no topo do arquivo.
+DB_PADRAO = str(PASTA_DADOS / "schulz_calibracao.db")
 SQL_DDL = PASTA / "03_banco.sql"
-PASTA_SAIDA = PASTA / "certificados"
+PASTA_SAIDA = PASTA_DADOS / "certificados"
 
 # =====================================================================
 # 1. LOG DE SANEAMENTO
@@ -652,9 +654,10 @@ def emitir_certificado(id_certificado: int, caminho_db: str = DB_PADRAO) -> Path
     linhas.append(
         "   A incerteza expandida declarada é baseada em um fator de "
         "abrangência k, o que corresponde a uma probabilidade de\n"
-        "   abrangência de aproximadamente 95% (EA-4/02). O resultado "
-        "aprovado indica que todos os parâmetros avaliados estão\n"
-        "   dentro das tolerâncias especificadas."
+        "   abrangência de aproximadamente 95% (EA-4/02). O status "
+        "APROVADO indica que todos os parâmetros avaliados estão\n"
+        "   dentro das tolerâncias especificadas; REPROVADO indica que "
+        "ao menos um parâmetro está fora da tolerância."
     )
     linhas.append("=" * largura)
 
@@ -845,7 +848,7 @@ def modo_cli(caminho_db: str = DB_PADRAO, planilha: Optional[str] = None,
         caminho = Path(planilha)
     else:
         print("Planilhas .xlsx encontradas nesta pasta:")
-        candidatos = sorted(PASTA.glob("*.xlsx"))
+        candidatos = sorted(PASTA_DADOS.glob("*.xlsx"))
         for i, c in enumerate(candidatos, 1):
             print(f"  {i}. {c.name}")
         if not candidatos:

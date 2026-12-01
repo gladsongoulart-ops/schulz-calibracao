@@ -9,3 +9,6 @@ build/
 
 # Banco gerado em runtime
 *.db
+
+# HTML intermediário usado para gerar o PDF do manual
+AV04/08_mvp_final_manual.html

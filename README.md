@@ -1,8 +1,8 @@
 # Schulz Calibração — Sistema de Gestão Metrológica
 
-**Projeto Aplicado I — Entregas AV01 a AV04**
-**Empresa parceira:** Schulz S.A. — Laboratório de Metrologia
-**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez
+**Projeto Aplicado I — Entregas AV01 a AV04**  
+**Empresa parceira:** Schulz S.A. — Laboratório de Metrologia  
+**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez  
 **Docentes:** Prof. MSc. Hugo Menezes Barra e Prof. Rodrigo Losina
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)

@@ -1,11 +1,11 @@
 # Documentação Final do MVP e Manual do Usuário
 
-**Projeto Aplicado I — AV 04 (Finalização do MVP e Geração do Executável)**
-**Empresa parceira:** Schulz S.A. — Laboratório de Metrologia
+**Projeto Aplicado I — AV 04 (Finalização do MVP e Geração do Executável)**  
+**Empresa parceira:** Schulz S.A. — Laboratório de Metrologia  
 **Sistema:** Schulz Calibração — Ingestão Automatizada de Planilhas e Emissão de Certificados
 
-**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez
-**Docentes:** Prof. MSc. Hugo Menezes Barra e Prof. Rodrigo Losina
+**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez  
+**Docentes:** Prof. MSc. Hugo Menezes Barra e Prof. Rodrigo Losina  
 **Data de entrega:** 30/11/2026
 
 ---
