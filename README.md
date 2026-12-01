@@ -97,8 +97,8 @@ Cada pasta corresponde a uma entrega e é autocontida: os scripts encontram o `0
 ### Instalação
 
 ```bash
-git clone https://github.com/__USUARIO__/__REPO__.git
-cd __REPO__
+git clone https://github.com/gladsongoulart-ops/schulz-calibracao.git
+cd schulz-calibracao
 pip install openpyxl pyinstaller
 ```
 
