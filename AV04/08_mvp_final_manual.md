@@ -4,7 +4,7 @@
 **Empresa parceira:** Schulz S.A. — Laboratório de Metrologia  
 **Sistema:** Schulz Calibração — Ingestão Automatizada de Planilhas e Emissão de Certificados
 
-**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez  
+**Equipe:** Gladson Goulart, Carla Tayna, Marx Braga Camilo  
 **Docentes:** Prof. MSc. Hugo Menezes Barra e Prof. Rodrigo Losina  
 **Data de entrega:** 30/11/2026
 

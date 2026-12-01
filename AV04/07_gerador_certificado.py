@@ -1,7 +1,7 @@
 """
 07_gerador_certificado.py
 Projeto Aplicado I — AV04 (MVP Final) | Empresa parceira: Schulz S.A.
-Equipe: Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez
+Equipe: Gladson Goulart, Carla Tayna, Marx Braga Camilo
 
 Módulo Integrado de Ingestão (ETL) e Gerador de Certificados.
 """

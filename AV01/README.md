@@ -2,7 +2,7 @@
 
 **Unidade Curricular:** Projeto Aplicado I  
 **Empresa parceira:** Schulz S.A.  
-**Equipe:** Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez
+**Equipe:** Gladson Goulart, Carla Tayna, Marx Braga Camilo
 
 Levantamento dos gargalos operacionais do Laboratório de Metrologia da Schulz S.A. e formalização das regras de negócio e de higienização dos dados que orientam as entregas seguintes.
 

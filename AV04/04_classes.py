@@ -1,7 +1,7 @@
 """
 04_classes.py
 Projeto Aplicado I — AV03 (MVP Parte 1) | Empresa parceira: Schulz S.A.
-Equipe: Marx Braga Camilo, Gladson Goulart, Carla Tayna, Yorman Hernandez
+Equipe: Gladson Goulart, Carla Tayna, Marx Braga Camilo
 
 Camadas deste módulo:
   1. Exceções de domínio
