@@ -538,8 +538,8 @@ titulo(s, "Roadmap de evolução para produção", "Próximos passos propostos �
 fases = [
     ("1", "Integração ERP/MES", "Ler ordens e cadastros de equipamentos direto do sistema da fábrica, "
      "preenchendo técnico e código automaticamente.", STEEL),
-    ("2", "Assinatura digital", "Certificado em PDF com assinatura e hash de integridade, "
-     "pronto para auditoria externa.", AMBER),
+    ("2", "Assinatura digital", "Certificado em PDF assinado, com hash de integridade, "
+     "e executável assinado para rodar liberado no Windows.", AMBER),
     ("3", "Dashboard gerencial", "Taxa de aprovação por equipamento, alertas de vencimento "
      "e tendência de desgaste.", GREEN),
 ]

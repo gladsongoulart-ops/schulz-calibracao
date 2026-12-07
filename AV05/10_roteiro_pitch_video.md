@@ -55,13 +55,17 @@
 
 ### Preparação (antes de gravar)
 
-1. Criem uma pasta limpa, por exemplo `C:\Demo_Schulz\`, com:
-   - `Schulz_Calibracao.exe` (de `AV04/dist/`)
-   - `Teste_APROVADO.xlsx` (de `AV05/evidencias/`) — planilha de teste com dados inconsistentes
-   - `Registro MMC.xlsx` (de `AV04/`) — planilha real da Schulz
-   - `consultar_banco.py` (de `AV05/`)
-2. Deixem abertos: os slides em modo apresentação, a pasta `C:\Demo_Schulz\`, a página do GitHub e um Prompt de Comando na pasta da demo.
-3. Abram o `Teste_APROVADO.xlsx` no Excel na aba **Report**, para mostrar as inconsistências.
+1. Usem a pasta `Demo_Schulz`, que já tem tudo:
+   - `0_LIMPAR_ANTES_DE_GRAVAR.bat` — apaga banco e certificados de testes anteriores
+   - `1_ABRIR_CALIBRACAO.bat` — abre a janela do Schulz Calibração
+   - `2_MOSTRAR_BANCO.bat` — mostra o conteúdo do SQLite
+   - `Teste_APROVADO.xlsx` — planilha de teste com dados inconsistentes
+   - `Registro MMC.xlsx` — planilha real da Schulz
+   - `Schulz_Calibracao.exe`, `07_gerador_certificado.py`, `04_classes.py`, `03_banco.sql`, `consultar_banco.py`
+2. Dêem duplo clique em `0_LIMPAR_ANTES_DE_GRAVAR.bat`.
+3. Deixem abertos: os slides em modo apresentação, a pasta `Demo_Schulz`, a página do GitHub e o `Teste_APROVADO.xlsx` no Excel, na aba **Report**.
+
+> **Sobre o `.exe` no Windows 11:** o Controle Inteligente de Aplicativos bloqueia executáveis sem assinatura digital, e o `Schulz_Calibracao.exe` ainda não é assinado. Para a gravação, usem o `1_ABRIR_CALIBRACAO.bat`: ele roda o **mesmo código** que está dentro do `.exe`, pelo Python instalado, e abre a mesma janela. Não desliguem o Controle Inteligente de Aplicativos: depois de desligado, ele só volta reinstalando o Windows.
 
 ### Parte 1 — Abertura e problema (0:00 – 1:30)
 
@@ -86,24 +90,24 @@
 **Marx** *(Excel com `Teste_APROVADO.xlsx`)*:
 > "Esta é uma planilha com dados inconsistentes: nomes com acento como DIÂMETRO e POSIÇÃO, números com vírgula gravados como texto, tolerância inferior negativa e espaços sobrando no nome do parâmetro."
 
-*(Duplo clique no `Schulz_Calibracao.exe`.)*
-> "Abrindo o executável: não precisa de Python nem de IDE. Clico em **Procurar**, escolho a planilha `Teste_APROVADO.xlsx` e clico em **Processar e emitir certificado**."
+*(Duplo clique em `1_ABRIR_CALIBRACAO.bat`.)*
+> "Esta é a interface do técnico. Um detalhe: o Windows 11 bloqueia executáveis sem assinatura digital, por isso aqui abrimos o mesmo código pelo Python — e é exatamente por isso que a assinatura digital está no nosso roadmap. Clico em **Procurar**, escolho a planilha `Teste_APROVADO.xlsx` e clico em **Processar e emitir certificado**."
 
 *(Mostrar a mensagem e o resultado na janela.)*
 > "Status do dispositivo: **APROVADO**. Os 14 parâmetros estão dentro da tolerância."
 
-*(No Prompt de Comando:)* `python consultar_banco.py`
+*(Duplo clique em `2_MOSTRAR_BANCO.bat`.)*
 > "Agora a prova no banco. Os parâmetros foram gravados sem acento — 62P_POSICAO 1 —, a vírgula virou ponto decimal e a tolerância inferior ficou em valor absoluto, 0.01. O saneamento aconteceu antes de gravar."
 
 ### Parte 4 — Cenário REPROVADO e histórico (5:30 – 7:00)
 
-**Marx** *(de volta à janela do executável)*:
+**Marx** *(de volta à janela do Schulz Calibração)*:
 > "Agora a planilha real da Schulz, `Registro MMC.xlsx`."
 
 *(Procurar → selecionar → Processar.)*
 > "Resultado: **REPROVADO**. Todos os diâmetros passaram, mas as seis posições estão fora do limite de 0,1 mm — a pior, 13P_POSICAO 1, com 0,959 mm, quase dez vezes o limite. Basta um parâmetro reprovado para reprovar o dispositivo."
 
-*(Abrir a pasta `certificados\` e o `.txt` gerado; depois rodar de novo `python consultar_banco.py`.)*
+*(Abrir a pasta `certificados\` e o `.txt` gerado; depois duplo clique de novo em `2_MOSTRAR_BANCO.bat`.)*
 > "O certificado foi salvo em texto e CSV. E a consulta JOIN mostra os dois certificados no histórico: um APROVADO e um REPROVADO, ligados a equipamento, técnico e medições."
 
 ### Parte 5 — Ganhos e encerramento (7:00 – 8:30)
@@ -112,7 +116,7 @@
 > "O ganho é direto: de cerca de 40 minutos para menos de um minuto por certificado. Com 100 certificados por mês, são cerca de 65 horas devolvidas ao técnico. E sem inconsistência de nomenclatura, com histórico completo para auditoria."
 
 **Gladson** *(slide 11)*:
-> "Como próximos passos propomos integração com o ERP e o MES da Schulz, assinatura digital do certificado e um dashboard gerencial. O código, o executável e a documentação estão no GitHub. Muito obrigado!"
+> "Como próximos passos propomos integração com o ERP e o MES da Schulz, assinatura digital do certificado e do executável — para ele rodar liberado em qualquer Windows — e um dashboard gerencial. O código, o executável e a documentação estão no GitHub. Muito obrigado!"
 
 ---
 
