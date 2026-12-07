@@ -249,6 +249,13 @@ def _abrir_planilha(caminho: Path):
         )
     try:
         return load_workbook(caminho, data_only=True)
+    except PermissionError:
+        raise SystemExit(
+            f"A planilha {caminho.name} está aberta em outro programa "
+            "(provavelmente o Excel).\n\n"
+            "Feche a planilha no Excel e clique em "
+            "\"Processar e emitir certificado\" de novo."
+        )
     except Exception as exc:
         raise SystemExit(
             f"[ERRO] Não foi possível abrir {caminho.name}: {exc}\n"
