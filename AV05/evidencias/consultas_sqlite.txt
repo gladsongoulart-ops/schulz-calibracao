@@ -1,0 +1,37 @@
+-- Histórico de certificados emitidos
+SELECT numero, data_calibracao, status FROM certificado ORDER BY id_certificado;
+numero | data_calibracao | status
+20261207192432 | 2026-12-07 | APROVADO
+20261207192435 | 2026-12-07 | REPROVADO
+
+-- Consulta relacional (JOIN certificado x equipamento x tecnico x medicao)
+SELECT c.numero, e.codigo, t.nome AS tecnico, COUNT(m.id_medicao) AS medicoes,
+       SUM(m.status='APROVADO') AS aprovadas, SUM(m.status='REPROVADO') AS reprovadas, c.status
+FROM certificado c
+JOIN equipamento e ON e.id_equipamento = c.id_equipamento
+JOIN tecnico t     ON t.id_tecnico     = c.id_tecnico
+JOIN medicao m     ON m.id_certificado = c.id_certificado
+GROUP BY c.id_certificado;
+numero | codigo | tecnico | medicoes | aprovadas | reprovadas | status
+20261207192432 | SEM-CODIGO | NAO INFORMADO | 14 | 14 | 0 | APROVADO
+20261207192435 | SEM-CODIGO | NAO INFORMADO | 14 | 8 | 6 | REPROVADO
+
+-- Saneamento comprovado no banco (cenário com dados inconsistentes)
+SELECT parametro, valor_nominal, tol_mais, tol_menos, ROUND(media,6) AS media, status
+FROM medicao WHERE id_certificado = 1 ORDER BY id_medicao;
+parametro | valor_nominal | tol_mais | tol_menos | media | status
+PLANICIDADE_REF | 0.0 | 0.05 | 0.0 | 0.002217 | APROVADO
+ENTRE CENTROS_REF | 0.0 | 0.04 | 0.0 | 0.027415 | APROVADO
+62P_DIAMETRO 1 | 6.075 | 0.01 | 0.01 | 6.078729 | APROVADO
+62P_POSICAO 1 | 0.0 | 0.1 | 0.0 | 0.042955 | APROVADO
+62P_DIAMETRO 2 | 6.075 | 0.01 | 0.01 | 6.078081 | APROVADO
+62P_POSICAO 2 | 0.0 | 0.1 | 0.0 | 0.024461 | APROVADO
+13P_DIAMETRO 1 | 16.964 | 0.01 | 0.01 | 16.968448 | APROVADO
+13P_POSICAO 1 | 0.0 | 0.1 | 0.0 | 0.095904 | APROVADO
+13P_DIAMETRO 2 | 16.964 | 0.01 | 0.01 | 16.969826 | APROVADO
+13P_POSICAO 2 | 0.0 | 0.1 | 0.0 | 0.023558 | APROVADO
+106P_DIAMETRO 1 | 6.345 | 0.01 | 0.01 | 6.346313 | APROVADO
+106P_POSICAO 1 | 0.0 | 0.1 | 0.0 | 0.013219 | APROVADO
+106P_DIAMETRO 2 | 6.345 | 0.01 | 0.01 | 6.348562 | APROVADO
+106P_POSICAO 2 | 0.0 | 0.1 | 0.0 | 0.086776 | APROVADO
+

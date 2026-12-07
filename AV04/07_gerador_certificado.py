@@ -709,9 +709,12 @@ def inicializar_banco(caminho_db: str = DB_PADRAO, recriar: bool = False) -> str
         Path(caminho_db).unlink()
 
     novo = not Path(caminho_db).exists()
-    script = SQL_DDL.read_text(encoding="utf-8")
-    with ConexaoSQLite(caminho_db) as conn:
-        conn.executescript(script)
+    # O 03_banco.sql começa com DROP TABLE: só pode rodar num banco novo,
+    # senão apagaria o histórico de certificados a cada processamento.
+    if novo:
+        script = SQL_DDL.read_text(encoding="utf-8")
+        with ConexaoSQLite(caminho_db) as conn:
+            conn.executescript(script)
 
     return "banco criado" if novo else "banco já existia (histórico preservado)"
 

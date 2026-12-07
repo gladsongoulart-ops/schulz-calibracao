@@ -1,0 +1,51 @@
+================================================================================================
+                                   CERTIFICADO DE CALIBRAÇÃO                                    
+                            SCHULZ S.A. — LABORATÓRIO DE METROLOGIA                             
+================================================================================================
+Certificado nº: 20261207192432
+Data da calibração: 07/12/2026
+
+1. DESCRIÇÃO DO INSTRUMENTO CALIBRADO
+   Denominação : Dispositivo de controle
+   Código      : SEM-CODIGO
+   Fabricante  : Nao consta
+   Modelo      : Nao consta
+
+2. PADRÃO UTILIZADO
+   Não informado
+
+3. PROCEDIMENTO DE CALIBRAÇÃO
+   Não informado
+
+4. RESPONSÁVEIS
+   Técnico executante : NAO INFORMADO
+
+5. RESULTADOS (mm)
+------------------------------------------------------------------------------------------------
+PARÂMETRO                  NOMINAL    TOL +    TOL -      OBTIDO        ERRO      STATUS
+------------------------------------------------------------------------------------------------
+PLANICIDADE_REF             0.0000   0.0500   0.0000    0.002217   +0.002217    APROVADO
+ENTRE CENTROS_REF           0.0000   0.0400   0.0000    0.027415   +0.027415    APROVADO
+62P_DIAMETRO 1              6.0750   0.0100   0.0100    6.078729   +0.003729    APROVADO
+62P_POSICAO 1               0.0000   0.1000   0.0000    0.042955   +0.042955    APROVADO
+62P_DIAMETRO 2              6.0750   0.0100   0.0100    6.078081   +0.003081    APROVADO
+62P_POSICAO 2               0.0000   0.1000   0.0000    0.024461   +0.024461    APROVADO
+13P_DIAMETRO 1             16.9640   0.0100   0.0100   16.968448   +0.004448    APROVADO
+13P_POSICAO 1               0.0000   0.1000   0.0000    0.095904   +0.095904    APROVADO
+13P_DIAMETRO 2             16.9640   0.0100   0.0100   16.969826   +0.005826    APROVADO
+13P_POSICAO 2               0.0000   0.1000   0.0000    0.023558   +0.023558    APROVADO
+106P_DIAMETRO 1             6.3450   0.0100   0.0100    6.346313   +0.001314    APROVADO
+106P_POSICAO 1              0.0000   0.1000   0.0000    0.013219   +0.013219    APROVADO
+106P_DIAMETRO 2             6.3450   0.0100   0.0100    6.348562   +0.003562    APROVADO
+106P_POSICAO 2              0.0000   0.1000   0.0000    0.086776   +0.086776    APROVADO
+------------------------------------------------------------------------------------------------
+
+6. RESULTADO FINAL
+   STATUS DO DISPOSITIVO: APROVADO
+   Parâmetros avaliados: 14 | Aprovados: 14 | Reprovados: 0
+
+7. OBSERVAÇÕES
+   A incerteza expandida declarada é baseada em um fator de abrangência k, o que corresponde a uma probabilidade de
+   abrangência de aproximadamente 95% (EA-4/02). O status APROVADO indica que todos os parâmetros avaliados estão
+   dentro das tolerâncias especificadas; REPROVADO indica que ao menos um parâmetro está fora da tolerância.
+================================================================================================

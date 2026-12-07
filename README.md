@@ -1,6 +1,6 @@
 # Schulz Calibração — Sistema de Gestão Metrológica
 
-**Projeto Aplicado I — Entregas AV01 a AV04**  
+**Projeto Aplicado I — Entregas AV01 a AV05**  
 **Empresa parceira:** Schulz S.A. — Laboratório de Metrologia  
 **Equipe:** Gladson Goulart, Carla Tayna, Marx Braga Camilo  
 **Docentes:** Prof. MSc. Hugo Menezes Barra e Prof. Rodrigo Losina
@@ -61,22 +61,25 @@ Cada pasta corresponde a uma entrega e é autocontida: os scripts encontram o `0
 │   ├── 04_classes.py                 Domínio + persistência (POO)
 │   ├── 05_main.py                    Demonstração das 11 etapas
 │   └── 06_mvp_parte1.md              Documentação técnica do MVP (parte 1)
-└── AV04/                             MVP final e executável
-    ├── 03_banco.sql
-    ├── 04_classes.py
-    ├── 07_gerador_certificado.py     Ingestão ETL + emissão de certificado + interface
-    ├── 08_mvp_final_manual.md        Documentação final e manual do usuário
-    ├── 08_mvp_final_manual.pdf       Mesma documentação em PDF
-    ├── build.bat                     Script de build do executável (Windows)
-    ├── evidencia_build.py            Gerador da evidência de build
-    ├── evidencia_build.txt           Evidência de build gerada
-    ├── Registro MMC.xlsx             Planilha de entrada da Schulz (ensaio real)
-    ├── docs/img/                     Capturas de tela usadas no manual
-    ├── certificados/                 Resultados emitidos nos testes
-    │   ├── certificado_<numero>.txt
-    │   └── resultados_<numero>.csv
-    └── dist/
-        └── Schulz_Calibracao.exe     Executável gerado pelo build.bat
+├── AV04/                             MVP final e executável
+│   ├── 03_banco.sql
+│   ├── 04_classes.py
+│   ├── 07_gerador_certificado.py     Ingestão ETL + emissão de certificado + interface
+│   ├── 08_mvp_final_manual.md        Documentação final e manual do usuário
+│   ├── 08_mvp_final_manual.pdf       Mesma documentação em PDF
+│   ├── build.bat                     Script de build do executável (Windows)
+│   ├── evidencia_build.py            Gerador da evidência de build
+│   ├── evidencia_build.txt           Evidência de build gerada
+│   ├── Registro MMC.xlsx             Planilha de entrada da Schulz (ensaio real)
+│   ├── docs/img/                     Capturas de tela usadas no manual
+│   ├── certificados/                 Resultados emitidos nos testes
+│   └── dist/
+│       └── Schulz_Calibracao.exe     Executável gerado pelo build.bat
+└── AV05/                             Pitch técnico-comercial e vídeo
+    ├── 09_pitch_schulz.pdf / .pptx   Slides do pitch
+    ├── 10_roteiro_pitch_video.md     Ficha de entrega e roteiro do vídeo
+    ├── consultar_banco.py            Consultas SQLite usadas na demonstração
+    └── evidencias/                   Cenários APROVADO e REPROVADO
 ```
 
 > O `schulz_calibracao.db` é criado automaticamente na primeira execução, ao lado do script ou do executável, e não é versionado.
@@ -220,6 +223,10 @@ Integração ponta a ponta em `07_gerador_certificado.py`:
 6. Consolida o status e emite o certificado (`.txt` + `.csv`)
 
 Interface gráfica em Tkinter para o técnico e empacotamento com PyInstaller via `build.bat`.
+
+### AV05 — Pitch técnico-comercial
+
+Apresentação da solução aos gestores de Engenharia, Qualidade e TI da Schulz: slides do pitch (`AV05/09_pitch_schulz.pdf`), roteiro e ficha de entrega (`AV05/10_roteiro_pitch_video.md`) e vídeo demonstrativo com os cenários APROVADO e REPROVADO.
 
 ---
 
@@ -413,6 +420,8 @@ GROUP BY e.id_equipamento;
 | [`AV03/06_mvp_parte1.md`](AV03/06_mvp_parte1.md) | Documentação técnica da AV03 |
 | [`AV02/01_estrutura.md`](AV02/01_estrutura.md) / [`AV02/02_dicionario.md`](AV02/02_dicionario.md) | Modelagem de dados da AV02 |
 | [`AV01/README.md`](AV01/README.md) | Requisitos e regras de higienização da AV01 |
+| [`AV05/09_pitch_schulz.pdf`](AV05/09_pitch_schulz.pdf) | Slides do pitch técnico-comercial |
+| [`AV05/10_roteiro_pitch_video.md`](AV05/10_roteiro_pitch_video.md) | Ficha de entrega, papéis e roteiro do vídeo |
 
 ---
 
