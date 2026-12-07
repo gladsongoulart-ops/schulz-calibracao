@@ -672,6 +672,375 @@ def _data_br(iso: str) -> str:
         return str(iso)
 
 
+# ---------------------------------------------------------------------
+# Certificado em PDF — gerador próprio, sem bibliotecas externas.
+# Usa as fontes padrão do PDF (Helvetica), que todo leitor já possui,
+# com codificação WinAnsi (acentos do português).
+# ---------------------------------------------------------------------
+_LARG_HELV = dict(zip(
+    " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+    "abcdefghijklmnopqrstuvwxyz{|}~",
+    [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333,
+     278, 278] + [556] * 10 +
+    [278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778,
+     722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+     667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500,
+     556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556,
+     333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584],
+))
+_LARG_HELV_B = dict(zip(
+    " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+    "abcdefghijklmnopqrstuvwxyz{|}~",
+    [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333,
+     278, 278] + [556] * 10 +
+    [333, 333, 584, 584, 584, 611, 975, 722, 722, 722, 722, 667, 611, 778,
+     722, 278, 556, 722, 611, 833, 722, 778, 667, 778, 722, 667, 611, 722,
+     667, 944, 667, 667, 611, 333, 278, 333, 584, 556, 333, 556, 611, 556,
+     611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611, 611, 611,
+     389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584],
+))
+_LARG_ESPECIAIS = {"—": 1000, "–": 556, "°": 400, "º": 365, "ª": 370,
+                   "±": 584, "−": 584, "•": 350, "…": 1000}
+
+_NAVY = (0.106, 0.165, 0.290)
+_AZUL = (0.165, 0.373, 0.592)
+_GELO = (0.914, 0.941, 0.973)
+_CINZA = (0.40, 0.42, 0.45)
+_VERDE = (0.125, 0.545, 0.278)
+_VERMELHO = (0.773, 0.157, 0.157)
+
+
+class _PdfSimples:
+    """Monta páginas A4 com texto, retângulos e linhas (PDF 1.4)."""
+
+    LARGURA, ALTURA = 595.28, 841.89
+
+    def __init__(self) -> None:
+        self.paginas: list[list[str]] = []
+        self.nova_pagina()
+
+    def nova_pagina(self) -> None:
+        self.ops: list[str] = []
+        self.paginas.append(self.ops)
+
+    @staticmethod
+    def largura_texto(texto: str, tam: float, negrito: bool = False) -> float:
+        tabela = _LARG_HELV_B if negrito else _LARG_HELV
+        total = 0
+        for ch in texto:
+            if ch in tabela:
+                total += tabela[ch]
+            elif ch in _LARG_ESPECIAIS:
+                total += _LARG_ESPECIAIS[ch]
+            else:
+                base = unicodedata.normalize("NFD", ch)[0]
+                total += tabela.get(base, 556)
+        return total * tam / 1000
+
+    def _y(self, y_topo: float) -> float:
+        return self.ALTURA - y_topo
+
+    @staticmethod
+    def _rgb(cor, preencher: bool) -> str:
+        return f"{cor[0]:.3f} {cor[1]:.3f} {cor[2]:.3f} {'rg' if preencher else 'RG'}"
+
+    def retangulo(self, x, y_topo, larg, alt, preench=None, borda=None,
+                  espessura: float = 0.6) -> None:
+        op = f"{x:.2f} {self._y(y_topo) - alt:.2f} {larg:.2f} {alt:.2f} re"
+        if preench and borda:
+            self.ops.append(f"{self._rgb(preench, True)} {self._rgb(borda, False)} "
+                            f"{espessura} w {op} B")
+        elif preench:
+            self.ops.append(f"{self._rgb(preench, True)} {op} f")
+        elif borda:
+            self.ops.append(f"{self._rgb(borda, False)} {espessura} w {op} S")
+
+    def linha(self, x1, y1, x2, y2, cor=_CINZA, espessura: float = 0.6) -> None:
+        self.ops.append(f"{self._rgb(cor, False)} {espessura} w "
+                        f"{x1:.2f} {self._y(y1):.2f} m {x2:.2f} {self._y(y2):.2f} l S")
+
+    def texto(self, x, y_base, texto: str, tam: float = 9, negrito=False,
+              cor=(0, 0, 0), alinhar: str = "esq") -> None:
+        if alinhar == "dir":
+            x -= self.largura_texto(texto, tam, negrito)
+        elif alinhar == "centro":
+            x -= self.largura_texto(texto, tam, negrito) / 2
+        bruto = texto.encode("cp1252", errors="replace").decode("latin-1")
+        bruto = bruto.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        fonte = "F2" if negrito else "F1"
+        self.ops.append(f"BT {self._rgb(cor, True)} /{fonte} {tam} Tf "
+                        f"{x:.2f} {self._y(y_base):.2f} Td ({bruto}) Tj ET")
+
+    def quebrar(self, texto: str, larg_max: float, tam: float,
+                negrito=False) -> list[str]:
+        linhas, atual = [], ""
+        for palavra in texto.split():
+            teste = f"{atual} {palavra}".strip()
+            if self.largura_texto(teste, tam, negrito) <= larg_max:
+                atual = teste
+            else:
+                if atual:
+                    linhas.append(atual)
+                atual = palavra
+        if atual:
+            linhas.append(atual)
+        return linhas
+
+    def salvar(self, destino: Path, titulo: str = "") -> None:
+        objetos: list[bytes] = []
+
+        def novo(conteudo: bytes) -> int:
+            objetos.append(conteudo)
+            return len(objetos)
+
+        catalogo = novo(b"")
+        raiz_paginas = novo(b"")
+        f1 = novo(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+                  b"/Encoding /WinAnsiEncoding >>")
+        f2 = novo(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
+                  b"/Encoding /WinAnsiEncoding >>")
+        ids_paginas = []
+        for ops in self.paginas:
+            fluxo = "\n".join(ops).encode("latin-1")
+            conteudo = novo(b"<< /Length %d >>\nstream\n" % len(fluxo)
+                            + fluxo + b"\nendstream")
+            ids_paginas.append(novo(
+                f"<< /Type /Page /Parent {raiz_paginas} 0 R "
+                f"/MediaBox [0 0 {self.LARGURA} {self.ALTURA}] "
+                f"/Resources << /Font << /F1 {f1} 0 R /F2 {f2} 0 R >> >> "
+                f"/Contents {conteudo} 0 R >>".encode("latin-1")
+            ))
+        objetos[catalogo - 1] = (f"<< /Type /Catalog /Pages {raiz_paginas} 0 R >>"
+                                 .encode("latin-1"))
+        kids = " ".join(f"{i} 0 R" for i in ids_paginas)
+        objetos[raiz_paginas - 1] = (f"<< /Type /Pages /Kids [{kids}] "
+                                     f"/Count {len(ids_paginas)} >>".encode("latin-1"))
+        titulo_pdf = (titulo.encode("cp1252", errors="replace").decode("latin-1")
+                      .replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)"))
+        info = novo(f"<< /Title ({titulo_pdf}) /Author (Schulz S.A. - Metrologia) "
+                    f"/Producer (Schulz Calibracao) >>".encode("latin-1"))
+
+        saida = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+        posicoes = []
+        for i, obj in enumerate(objetos, 1):
+            posicoes.append(len(saida))
+            saida += b"%d 0 obj\n" % i + obj + b"\nendobj\n"
+        inicio_xref = len(saida)
+        saida += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objetos) + 1)
+        for p in posicoes:
+            saida += b"%010d 00000 n \n" % p
+        saida += (b"trailer\n<< /Size %d /Root %d 0 R /Info %d 0 R >>\n"
+                  b"startxref\n%d\n%%%%EOF\n"
+                  % (len(objetos) + 1, catalogo, info, inicio_xref))
+        destino.write_bytes(bytes(saida))
+
+
+def _num_br(valor, casas: int, sinal: bool = False) -> str:
+    texto = f"{valor:+.{casas}f}" if sinal else f"{valor:.{casas}f}"
+    return texto.replace(".", ",")
+
+
+def emitir_certificado_pdf(id_certificado: int,
+                           caminho_db: str = DB_PADRAO) -> Path:
+    """
+    Gera o certificado de calibração em PDF (A4), com o mesmo conteúdo
+    do .txt, formatado como documento oficial do laboratório.
+    """
+    dados = CertificadoDAO(caminho_db).certificado_completo(id_certificado)
+    cab = dados["cabecalho"]
+    medicoes = dados["medicoes"]
+
+    PASTA_SAIDA.mkdir(exist_ok=True)
+    numero_arquivo = re.sub(r"[^0-9A-Za-z_-]", "_", cab["numero"])
+    destino = PASTA_SAIDA / f"certificado_{numero_arquivo}.pdf"
+
+    pdf = _PdfSimples()
+    W = pdf.LARGURA
+    ME, MD = 40, W - 40          # margens esquerda/direita
+    UTIL = MD - ME
+    aprovado = cab["status_certificado"] == "APROVADO"
+    cor_status = _VERDE if aprovado else _VERMELHO
+    emitido_em = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    def cabecalho_pagina(continuacao: bool = False) -> float:
+        pdf.retangulo(0, 0, W, 78, preench=_NAVY)
+        pdf.retangulo(0, 78, W, 4, preench=_AZUL)
+        pdf.texto(ME, 36, "CERTIFICADO DE CALIBRAÇÃO", 18, True, (1, 1, 1))
+        pdf.texto(ME, 56, "Schulz S.A. — Laboratório de Metrologia", 10,
+                  cor=(0.80, 0.86, 0.95))
+        pdf.texto(MD, 34, "Certificado nº", 8, cor=(0.80, 0.86, 0.95),
+                  alinhar="dir")
+        pdf.texto(MD, 52, cab["numero"], 14, True, (1, 1, 1), alinhar="dir")
+        if continuacao:
+            pdf.texto(MD, 68, "(continuação)", 8, cor=(0.80, 0.86, 0.95),
+                      alinhar="dir")
+        return 104
+
+    def titulo_secao(y: float, texto: str) -> float:
+        pdf.retangulo(ME, y, UTIL, 17, preench=_GELO)
+        pdf.retangulo(ME, y, 3, 17, preench=_AZUL)
+        pdf.texto(ME + 10, y + 12, texto, 9.5, True, _NAVY)
+        return y + 25
+
+    def campo(x: float, y: float, rotulo: str, valor: str,
+              larg: float) -> None:
+        pdf.texto(x, y, rotulo.upper(), 7, True, _CINZA)
+        valor = valor or "Não informado"
+        linhas = pdf.quebrar(valor, larg - 6, 9.5) or [""]
+        pdf.texto(x, y + 12, linhas[0], 9.5)
+
+    def rodape() -> None:
+        for n, ops in enumerate(pdf.paginas, 1):
+            pdf.ops = ops
+            pdf.linha(ME, 806, MD, 806, (0.75, 0.77, 0.80), 0.5)
+            pdf.texto(ME, 820, f"Emitido em {emitido_em} pelo Sistema de "
+                      "Calibração Schulz — documento gerado a partir do "
+                      "banco de dados SQLite.", 7, cor=_CINZA)
+            pdf.texto(MD, 820, f"Página {n} de {len(pdf.paginas)}", 7,
+                      cor=_CINZA, alinhar="dir")
+
+    y = cabecalho_pagina()
+
+    # Faixa de identificação
+    temperatura = (f"{cab['temperatura']:.1f} °C".replace(".", ",")
+                   if cab.get("temperatura") is not None else "—")
+    col = UTIL / 3
+    campo(ME, y, "Data da calibração", _data_br(cab["data_calibracao"]), col)
+    campo(ME + col, y, "Temperatura ambiente", temperatura, col)
+    pdf.texto(ME + 2 * col, y, "STATUS DO DISPOSITIVO", 7, True, _CINZA)
+    pdf.retangulo(ME + 2 * col, y + 3, 92, 15, preench=cor_status)
+    pdf.texto(ME + 2 * col + 46, y + 13.5, cab["status_certificado"], 9, True,
+              (1, 1, 1), alinhar="centro")
+    y += 36
+
+    y = titulo_secao(y, "1. DESCRIÇÃO DO INSTRUMENTO CALIBRADO")
+    meia = UTIL / 2
+    campo(ME + 10, y, "Denominação", cab["denominacao"], meia)
+    campo(ME + meia, y, "Código", cab["codigo"], meia)
+    y += 26
+    campo(ME + 10, y, "Fabricante", cab["fabricante"], meia)
+    campo(ME + meia, y, "Modelo", cab["modelo"], meia)
+    y += 30
+
+    y = titulo_secao(y, "2. PADRÃO UTILIZADO E 3. PROCEDIMENTO")
+    campo(ME + 10, y, "Padrão utilizado", cab.get("padrao_utilizado"), meia)
+    campo(ME + meia, y, "Procedimento", cab.get("procedimento"), meia)
+    y += 30
+
+    y = titulo_secao(y, "4. RESPONSÁVEIS")
+    tecnico = cab["tecnico"]
+    if cab.get("matricula_tecnico"):
+        tecnico += f" (mat. {cab['matricula_tecnico']})"
+    campo(ME + 10, y, "Técnico executante", tecnico, meia)
+    campo(ME + meia, y, "Solicitante", cab.get("solicitante"), meia)
+    y += 30
+
+    # 5. Tabela de resultados
+    y = titulo_secao(y, "5. RESULTADOS DA CALIBRAÇÃO (mm)")
+    colunas = [("Parâmetro", 147, "esq"), ("Nominal", 62, "dir"),
+               ("Tol +", 52, "dir"), ("Tol -", 52, "dir"),
+               ("Obtido", 70, "dir"), ("Erro", 66, "dir"),
+               ("Status", UTIL - 449, "centro")]
+    ALT_LINHA = 15
+
+    def cabecalho_tabela(y: float) -> float:
+        pdf.retangulo(ME, y, UTIL, 18, preench=_NAVY)
+        x = ME
+        for nome, larg, alin in colunas:
+            pos = {"esq": x + 6, "dir": x + larg - 6,
+                   "centro": x + larg / 2}[alin]
+            pdf.texto(pos, y + 12.5, nome, 8, True, (1, 1, 1), alinhar=alin)
+            x += larg
+        return y + 18
+
+    y = cabecalho_tabela(y)
+    for i, m in enumerate(medicoes):
+        if y + ALT_LINHA > 760:
+            pdf.nova_pagina()
+            y = cabecalho_tabela(cabecalho_pagina(continuacao=True))
+        if i % 2:
+            pdf.retangulo(ME, y, UTIL, ALT_LINHA, preench=(0.965, 0.973, 0.984))
+        erro = m["media"] - m["valor_nominal"]
+        parametro = m["parametro"]
+        while pdf.largura_texto(parametro, 8.5) > colunas[0][1] - 10:
+            parametro = parametro[:-2] + "…"
+        valores = [parametro, _num_br(m["valor_nominal"], 4),
+                   _num_br(m["tol_mais"], 4), _num_br(m["tol_menos"], 4),
+                   _num_br(m["media"], 6), _num_br(erro, 6, sinal=True),
+                   m["status"]]
+        x = ME
+        for (nome, larg, alin), valor in zip(colunas, valores):
+            pos = {"esq": x + 6, "dir": x + larg - 6,
+                   "centro": x + larg / 2}[alin]
+            if nome == "Status":
+                cor = _VERDE if valor == "APROVADO" else _VERMELHO
+                pdf.texto(pos, y + 10.5, valor, 8, True, cor, alinhar=alin)
+            else:
+                pdf.texto(pos, y + 10.5, valor, 8.5, alinhar=alin)
+            x += larg
+        y += ALT_LINHA
+    pdf.linha(ME, y, MD, y, _NAVY, 0.8)
+    y += 14
+    if cab.get("incerteza_u") is not None:
+        pdf.texto(ME, y, "Incerteza expandida de medição: U = "
+                  f"{_num_br(cab['incerteza_u'], 4)} mm "
+                  f"(k = {cab.get('fator_k') or 2})", 8.5, cor=_CINZA)
+        y += 12
+
+    # 6. Resultado final + 7. Observações (mantidos juntos na página)
+    aprovados = sum(1 for m in medicoes if m["status"] == "APROVADO")
+    texto_obs = (
+        "A incerteza expandida declarada é baseada em um fator de abrangência "
+        "k, o que corresponde a uma probabilidade de abrangência de "
+        "aproximadamente 95% (EA-4/02). O status APROVADO indica que todos os "
+        "parâmetros avaliados estão dentro das tolerâncias especificadas; "
+        "REPROVADO indica que ao menos um parâmetro está fora da tolerância."
+    )
+    linhas_obs = pdf.quebrar(texto_obs, UTIL - 20, 8.5)
+    if y + 8 + 25 + 52 + 25 + len(linhas_obs) * 11.5 + 55 > 800:
+        pdf.nova_pagina()
+        y = cabecalho_pagina(continuacao=True)
+    else:
+        y += 8
+
+    y = titulo_secao(y, "6. RESULTADO FINAL")
+    pdf.retangulo(ME, y, UTIL, 44, preench=cor_status)
+    pdf.texto(ME + 16, y + 20, f"DISPOSITIVO {cab['status_certificado']}",
+              15, True, (1, 1, 1))
+    pdf.texto(ME + 16, y + 35,
+              "Todos os parâmetros dentro da tolerância." if aprovado else
+              "Há parâmetro(s) fora da tolerância — dispositivo não liberado.",
+              8.5, cor=(1, 1, 1))
+    pdf.texto(MD - 16, y + 20, f"{aprovados} aprovados  |  "
+              f"{len(medicoes) - aprovados} reprovados", 10, True, (1, 1, 1),
+              alinhar="dir")
+    pdf.texto(MD - 16, y + 35, f"{len(medicoes)} parâmetros avaliados", 8.5,
+              cor=(1, 1, 1), alinhar="dir")
+    y += 52
+
+    y = titulo_secao(y, "7. OBSERVAÇÕES")
+    for linha_obs in linhas_obs:
+        pdf.texto(ME + 10, y, linha_obs, 8.5)
+        y += 11.5
+    if cab.get("observacoes"):
+        for linha_obs in pdf.quebrar(str(cab["observacoes"]), UTIL - 20, 8.5):
+            pdf.texto(ME + 10, y, linha_obs, 8.5)
+            y += 11.5
+
+    # Assinatura do técnico
+    y += 34
+    pdf.linha(ME, y, ME + 220, y, _CINZA, 0.6)
+    pdf.texto(ME, y + 12, cab["tecnico"], 8.5, True)
+    pdf.texto(ME, y + 23, "Técnico executante", 7.5, cor=_CINZA)
+    pdf.linha(MD - 220, y, MD, y, _CINZA, 0.6)
+    pdf.texto(MD - 220, y + 12, "Responsável técnico do laboratório", 8.5, True)
+    pdf.texto(MD - 220, y + 23, "Aprovação", 7.5, cor=_CINZA)
+
+    rodape()
+    pdf.salvar(destino, titulo=f"Certificado de Calibração {cab['numero']}")
+    return destino
+
+
 def exportar_csv(id_certificado: int, caminho_db: str = DB_PADRAO) -> Path:
     """Exporta os resultados em CSV — evidência para o ZIP da AV04."""
     cert_dao = CertificadoDAO(caminho_db)
@@ -745,11 +1114,13 @@ def processar_planilha(caminho_planilha: Path, caminho_db: str = DB_PADRAO,
 
     print("[4] Consolidando status e emitindo certificado")
     arquivo_txt = emitir_certificado(resumo["id_certificado"], caminho_db)
+    arquivo_pdf = emitir_certificado_pdf(resumo["id_certificado"], caminho_db)
     arquivo_csv = exportar_csv(resumo["id_certificado"], caminho_db)
-    print(f"    Certificado: {arquivo_txt.name}")
+    print(f"    Certificado: {arquivo_pdf.name} (e {arquivo_txt.name})")
     print(f"    Resultados : {arquivo_csv.name}")
 
     resumo["arquivo_txt"] = str(arquivo_txt)
+    resumo["arquivo_pdf"] = str(arquivo_pdf)
     resumo["arquivo_csv"] = str(arquivo_csv)
     resumo["saneamento"] = log.resumo()
     return resumo
@@ -772,7 +1143,7 @@ def abrir_interface(caminho_db: str = DB_PADRAO) -> None:
 
     raiz = tk.Tk()
     raiz.title("Schulz Calibração — Gerador de Certificados")
-    raiz.geometry("760x560")
+    raiz.geometry("760x620")
 
     tk.Label(
         raiz, text="Gerador de Certificados de Calibração",
@@ -806,6 +1177,8 @@ def abrir_interface(caminho_db: str = DB_PADRAO) -> None:
         variable=var_recriar,
     ).pack(anchor="w", pady=4)
 
+    ultimo_pdf: dict[str, str] = {}
+
     saida = scrolledtext.ScrolledText(raiz, height=20, font=("Consolas", 9))
     saida.pack(fill="both", expand=True, padx=16, pady=10)
 
@@ -819,12 +1192,19 @@ def abrir_interface(caminho_db: str = DB_PADRAO) -> None:
             resumo = processar_planilha(
                 Path(caminho), caminho_db, recriar=var_recriar.get()
             )
-            saida.insert("end", f"STATUS DO DISPOSITIVO: {resumo['status']}\n\n")
+            ultimo_pdf["caminho"] = resumo["arquivo_pdf"]
+            botao_pdf.config(state="normal")
+            saida.insert("end", f"STATUS DO DISPOSITIVO: {resumo['status']}\n")
+            saida.insert(
+                "end",
+                f"Certificado PDF: certificados\\{Path(resumo['arquivo_pdf']).name}\n\n",
+            )
             saida.insert("end", Path(resumo["arquivo_txt"]).read_text(encoding="utf-8"))
             messagebox.showinfo(
                 "Concluído",
                 f"Certificado {resumo['numero']} emitido.\n"
-                f"Status: {resumo['status']}",
+                f"Status: {resumo['status']}\n\n"
+                "Clique em \"Abrir certificado em PDF\" para visualizar.",
             )
         except SystemExit as exc:
             messagebox.showerror("Erro", str(exc))
@@ -837,7 +1217,25 @@ def abrir_interface(caminho_db: str = DB_PADRAO) -> None:
         raiz, text="Processar e emitir certificado",
         command=processar, bg="#1f6feb", fg="white",
         font=("Segoe UI", 10, "bold"), height=2,
-    ).pack(fill="x", padx=16, pady=(0, 14))
+    ).pack(fill="x", padx=16, pady=(0, 6))
+
+    def abrir_pdf():
+        caminho = ultimo_pdf.get("caminho")
+        if not caminho or not Path(caminho).exists():
+            messagebox.showwarning("Atenção", "Nenhum certificado emitido ainda.")
+            return
+        try:
+            import os
+            os.startfile(caminho)  # abre no leitor de PDF padrão (Windows)
+        except (AttributeError, OSError) as exc:
+            messagebox.showerror("Erro", f"Não foi possível abrir o PDF:\n{exc}")
+
+    botao_pdf = tk.Button(
+        raiz, text="Abrir certificado em PDF", command=abrir_pdf,
+        bg="#1f8b4c", fg="white", font=("Segoe UI", 10, "bold"),
+        height=2, state="disabled",
+    )
+    botao_pdf.pack(fill="x", padx=16, pady=(0, 14))
 
     raiz.mainloop()
 

@@ -220,7 +220,7 @@ Integração ponta a ponta em `07_gerador_certificado.py`:
 3. Aplica as regras de higienização da AV01
 4. Grava no SQLite via DAOs
 5. Consulta relacional com JOIN triplo
-6. Consolida o status e emite o certificado (`.txt` + `.csv`)
+6. Consolida o status e emite o certificado (`.pdf` + `.txt` + `.csv`)
 
 Interface gráfica em Tkinter para o técnico e empacotamento com PyInstaller via `build.bat`.
 
@@ -261,7 +261,7 @@ Apresentação da solução aos gestores de Engenharia, Qualidade e TI da Schulz
                            ▼
 ┌─────────────────────────────────────────────────────────────┐
 │  EMISSÃO DE CERTIFICADO                                     │
-│  JOIN triplo → consolidação → .txt + .csv                   │
+│  JOIN triplo → consolidação → .pdf + .txt + .csv            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -375,7 +375,8 @@ python 07_gerador_certificado.py --cli --planilha "Registro MMC.xlsx"
 
 ### Saídas geradas
 
-- `certificados/certificado_<numero>.txt` — documento formatado, pronto para impressão
+- `certificados/certificado_<numero>.pdf` — certificado oficial em A4, pronto para imprimir ou enviar
+- `certificados/certificado_<numero>.txt` — mesmo conteúdo em texto simples
 - `certificados/resultados_<numero>.csv` — dados brutos para conferência
 - `schulz_calibracao.db` — banco populado
 
@@ -405,7 +406,7 @@ GROUP BY e.id_equipamento;
 ## Limitações conhecidas
 
 - **Cabeçalho da planilha incompleto** — a `Registro MMC.xlsx` não traz técnico, código do equipamento, padrão nem procedimento. O certificado sai com "não informado" nesses campos.
-- **Sem assinatura digital** — o certificado é `.txt` formatado, sem hash de integridade.
+- **Sem assinatura digital** — o certificado sai em PDF, mas sem assinatura com certificado digital nem hash de integridade.
 - **Sem cálculo de incerteza combinada** — o certificado declara U e k, mas não calcula a partir das fontes.
 
 ---

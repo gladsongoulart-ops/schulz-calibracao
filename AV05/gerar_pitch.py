@@ -245,7 +245,7 @@ etapas = [
     ("1", "Planilha bruta", "O técnico escolhe o .xlsx exportado da MMC (Calypso)", STEEL),
     ("2", "Saneamento", "Acentos, vírgulas, placeholders e tolerâncias corrigidos (RN08–RN12)", AMBER),
     ("3", "Banco SQLite", "Técnico, equipamento, certificado e medições com chaves estrangeiras", NAVY),
-    ("4", "Certificado", "Status APROVADO / REPROVADO na tela, em .txt e .csv", GREEN),
+    ("4", "Certificado", "Certificado em PDF com status APROVADO / REPROVADO, mais .csv", GREEN),
 ]
 ew, eg = Inches(2.6), Inches(0.57)
 for i, (num, t, d, cor) in enumerate(etapas):

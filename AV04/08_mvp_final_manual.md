@@ -122,7 +122,8 @@ O sistema **Schulz Calibração** automatiza o ciclo completo:
                                      ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                          SAÍDA — ARTEFATOS                              │
-│   certificados/certificado_<numero>.txt   (certificado completo)        │
+│   certificados/certificado_<numero>.pdf   (certificado oficial, A4)     │
+│   certificados/certificado_<numero>.txt   (versão texto)                │
 │   certificados/resultados_<numero>.csv    (tabela de resultados)        │
 │   Janela: "STATUS DO DISPOSITIVO: REPROVADO"                            │
 └─────────────────────────────────────────────────────────────────────────┘
@@ -179,6 +180,7 @@ AV04/
 ├── schulz_calibracao.db          # Banco SQLite (gerado em runtime)
 ├── docs/img/                     # Capturas de tela deste manual
 ├── certificados/                 # Artefatos gerados
+│   ├── certificado_<numero>.pdf
 │   ├── certificado_<numero>.txt
 │   └── resultados_<numero>.csv
 └── dist/
@@ -330,7 +332,7 @@ Na primeira execução, o programa cria:
 
 ![Resultado do processamento](docs/img/03_resultado.png)
 
-**Passo 5 — Conferir os arquivos.** Abra a pasta `certificados/` ao lado do executável para imprimir o `.txt` ou abrir o `.csv` no Excel:
+**Passo 5 — Abrir o certificado.** Clique em **Abrir certificado em PDF** para ver o documento no leitor de PDF. Os arquivos ficam na pasta `certificados/` ao lado do executável: o `.pdf` para imprimir ou enviar, o `.txt` como versão texto e o `.csv` para abrir no Excel:
 
 ![Pasta de certificados](docs/img/04_pasta_certificados.png)
 
@@ -354,9 +356,9 @@ python 07_gerador_certificado.py --cli --planilha "Registro MMC.xlsx"
 
 ### 5.5 Lendo o certificado
 
-O programa gera dois arquivos na pasta `certificados/`:
+O programa gera três arquivos na pasta `certificados/`:
 
-**`certificado_<numero>.txt`** — o documento formatado, pronto para impressão. Contém:
+**`certificado_<numero>.pdf`** — o certificado oficial em A4, pronto para imprimir ou enviar ao cliente. O status aparece em destaque (verde para APROVADO, vermelho para REPROVADO), cada parâmetro tem o status colorido na tabela e há campos de assinatura. O PDF é gerado pelo próprio programa, sem bibliotecas extras. Contém:
 
 1. Descrição do instrumento calibrado
 2. Padrão utilizado
@@ -365,6 +367,8 @@ O programa gera dois arquivos na pasta `certificados/`:
 5. Tabela de resultados (14 parâmetros)
 6. Resultado final (APROVADO / REPROVADO)
 7. Observações sobre a incerteza expandida
+
+**`certificado_<numero>.txt`** — o mesmo conteúdo em texto simples, exibido na janela do programa.
 
 **`resultados_<numero>.csv`** — os dados brutos em formato de planilha, para conferência ou importação em outro sistema.
 
@@ -474,7 +478,7 @@ O comando `python 07_gerador_certificado.py --selftest` executa 12 casos que cob
 | Abertura | Duplo clique em `Schulz_Calibracao.exe` | Janela aberta sem erro de dependência |
 | Processamento | Selecionar `Registro MMC.xlsx` e clicar em **Processar** | Certificado emitido — REPROVADO |
 | Persistência | Verificar `schulz_calibracao.db` ao lado do `.exe` | Banco criado |
-| Saídas | Verificar `certificados/` | 2 arquivos (`.txt` e `.csv`) |
+| Saídas | Verificar `certificados/` | 3 arquivos (`.pdf`, `.txt` e `.csv`) |
 | Autoteste | `Schulz_Calibracao.exe --selftest` (via `evidencia_build.py`) | Código de saída 0 |
 
 ---
@@ -489,7 +493,7 @@ O comando `python 07_gerador_certificado.py --selftest` executa 12 casos que cob
 | Aplicação das regras de higienização | Alcançado | 24 acentos + 6 tolerâncias corrigidos |
 | Gravação segura no SQLite | Alcançado | Certificado id=1 com 14 medições |
 | Consulta relacional (JOIN) | Alcançado | Equipamento, técnico e medições recuperados em uma consulta |
-| Emissão de certificado | Alcançado | `.txt` e `.csv` gerados |
+| Emissão de certificado | Alcançado | `.pdf`, `.txt` e `.csv` gerados |
 | Consolidação de status | Alcançado | REPROVADO (8 de 14 aprovados) |
 | Interface para o técnico | Alcançado | Janela Tkinter com seleção de planilha |
 | Executável sem dependências | Alcançado | `Schulz_Calibracao.exe` funcional |
@@ -516,7 +520,7 @@ O fallback seguro para dados ausentes evitou que planilhas incompletas quebrasse
 ### 8.2 Limitações conhecidas
 
 - **Cabeçalho da planilha incompleto.** A `Registro MMC.xlsx` não traz técnico, código do equipamento, padrão nem procedimento preenchidos. O certificado emitido mostra esses campos como "não informado". A solução definitiva é preencher o cabeçalho na planilha ou permitir informar esses dados na interface.
-- **Sem assinatura digital.** O certificado é um `.txt` formatado. Não há assinatura criptográfica nem hash de integridade. Para uso formal, seria necessário um PDF assinado.
+- **Sem assinatura digital.** O certificado é emitido em PDF, mas sem assinatura criptográfica nem hash de integridade. Para uso formal, seria necessário assinar o PDF com certificado digital (ICP-Brasil).
 - **Sem cálculo de incerteza combinada.** O certificado declara a incerteza expandida e o fator k, mas não calcula a incerteza combinada a partir das fontes (repetitividade, resolução, padrão).
 
 ### 8.3 Trabalhos futuros

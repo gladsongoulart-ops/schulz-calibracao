@@ -107,8 +107,8 @@
 *(Procurar → selecionar → Processar.)*
 > "Resultado: **REPROVADO**. Todos os diâmetros passaram, mas as seis posições estão fora do limite de 0,1 mm — a pior, 13P_POSICAO 1, com 0,959 mm, quase dez vezes o limite. Basta um parâmetro reprovado para reprovar o dispositivo."
 
-*(Abrir a pasta `certificados\` e o `.txt` gerado; depois duplo clique de novo em `2_MOSTRAR_BANCO.bat`.)*
-> "O certificado foi salvo em texto e CSV. E a consulta JOIN mostra os dois certificados no histórico: um APROVADO e um REPROVADO, ligados a equipamento, técnico e medições."
+*(Clicar em **Abrir certificado em PDF** e mostrar o documento; depois duplo clique de novo em `2_MOSTRAR_BANCO.bat`.)*
+> "O certificado sai em PDF, pronto para imprimir ou enviar ao cliente: o status em vermelho no topo e cada parâmetro reprovado destacado na tabela. Também ficam salvos o texto e o CSV. E a consulta JOIN mostra os dois certificados no histórico: um APROVADO e um REPROVADO, ligados a equipamento, técnico e medições."
 
 ### Parte 5 — Ganhos e encerramento (7:00 – 8:30)
 

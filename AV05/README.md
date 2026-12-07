@@ -9,7 +9,7 @@
 | [`10_roteiro_pitch_video.md`](10_roteiro_pitch_video.md) | Ficha de entrega, divisão de papéis e roteiro do vídeo |
 | [`gerar_pitch.py`](gerar_pitch.py) | Gera o `.pptx`; recebe o link do vídeo como argumento |
 | [`consultar_banco.py`](consultar_banco.py) | Mostra no terminal os certificados, o JOIN e as medições do SQLite |
-| [`evidencias/`](evidencias/) | Planilha de teste, certificados APROVADO e REPROVADO e consultas SQL |
+| [`evidencias/`](evidencias/) | Planilha de teste, certificados APROVADO e REPROVADO (PDF e texto) e consultas SQL |
 | [`img/`](img/) | Telas do executável usadas nos slides |
 
 ## Cenários de teste
