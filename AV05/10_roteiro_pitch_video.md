@@ -12,12 +12,12 @@
 
 | Item | Link / arquivo |
 |---|---|
-| Vídeo demonstrativo (YouTube, **Não Listado**) | **INSERIR LINK DO VÍDEO** |
+| Vídeo demonstrativo (YouTube, **Não Listado**) | [https://youtu.be/5ITw4RfKaLI](https://youtu.be/5ITw4RfKaLI) |
 | Repositório GitHub final (AV01 a AV05) | https://github.com/gladsongoulart-ops/schulz-calibracao |
 | Slides do pitch | `09_pitch_schulz.pdf` e `09_pitch_schulz.pptx` |
 | Evidências dos testes | `evidencias/` (certificados APROVADO e REPROVADO, consultas SQLite) |
 
-**Validação do link:** o vídeo foi aberto em janela anônima do navegador, sem login, antes da entrega. ☐ conferido
+**Validação do link:** o vídeo foi aberto em janela anônima do navegador, sem login, antes da entrega. ☑ conferido
 
 ---
 

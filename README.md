@@ -226,7 +226,7 @@ Interface gráfica em Tkinter para o técnico e empacotamento com PyInstaller vi
 
 ### AV05 — Pitch técnico-comercial
 
-Apresentação da solução aos gestores de Engenharia, Qualidade e TI da Schulz: slides do pitch (`AV05/09_pitch_schulz.pdf`), roteiro e ficha de entrega (`AV05/10_roteiro_pitch_video.md`) e vídeo demonstrativo com os cenários APROVADO e REPROVADO.
+Apresentação da solução aos gestores de Engenharia, Qualidade e TI da Schulz: slides do pitch (`AV05/09_pitch_schulz.pdf`), roteiro e ficha de entrega (`AV05/10_roteiro_pitch_video.md`) e vídeo demonstrativo com os cenários APROVADO e REPROVADO: [https://youtu.be/5ITw4RfKaLI](https://youtu.be/5ITw4RfKaLI).
 
 ---
 
